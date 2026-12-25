@@ -1,0 +1,50 @@
+name: Update flake
+
+on:
+  schedule:
+    - cron: "0 0 * * 6" # every Saturday, 00:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-flake
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE: ${{ github.event.repository.default_branch }}
+      BRANCH: update-flake
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: Update flake.lock
+        run: nix flake update
+
+      # Only checks that it evaluates, Krita is too big to build here
+      - name: Check the package evaluates
+        run: nix eval --raw .#comickrita.drvPath
+
+      - name: Open a pull request
+        run: |
+          if git diff --quiet flake.lock; then
+            echo "Nothing to update"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit -m "Update flake.lock" flake.lock
+          git push --force origin "$BRANCH"
+          if [ "$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq length)" = 0 ]; then
+            gh pr create --base "$BASE" --head "$BRANCH" --title "Update flake.lock" \
+              --body "Weekly update of comicKrita and nixpkgs. This has not been built, so run \`nix build .#comickrita\` on this branch before merging."
+          fi
