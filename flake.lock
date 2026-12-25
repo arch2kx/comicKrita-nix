@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "comickrita-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794896356,
+        "narHash": "sha256-KXlf+cEm7me6ESkRF2NginYF9/4ExyVO7isQteebUhI=",
+        "owner": "hwhw3195",
+        "repo": "comickrita",
+        "rev": "b5f01e8f5de529f39f55e65debc49048b7c2e3b9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hwhw3195",
+        "repo": "comickrita",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797460341,
@@ -18,6 +34,7 @@
     },
     "root": {
       "inputs": {
+        "comickrita-src": "comickrita-src",
         "nixpkgs": "nixpkgs"
       }
     }
