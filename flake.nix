@@ -13,6 +13,11 @@
       packages.x86_64-linux.comickrita = pkgs.krita-unwrapped.overrideAttrs (old: {
         version = "5.3.4";
         src = comickrita-src;
+        # Qt 6.12 rejects the stray space in this class name
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace plugins/assistants/Assistants/AssistantsToolOptions.ui \
+            --replace-fail 'class=" QWidget"' 'class="QWidget"'
+        '';
       });
     };
 }
