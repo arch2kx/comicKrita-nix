@@ -22,6 +22,12 @@
           # PyQt6 needs a newer SIP ABI, stock Krita uses 13.8 for Qt 6.10+ too
           substituteInPlace cmake/modules/SIPMacros.cmake \
             --replace-fail 'set(abi_version "13.0")' 'set(abi_version "13.8")'
+          # Qt 6 uses float here instead of qreal
+          substituteInPlace plugins/paintops/cspbrush/CspColorJitter.cpp \
+            --replace-fail 'qreal h, s, v, a;' 'float h, s, v, a;'
+          # Qt 6 shared pointers don't turn into a bool by themselves
+          substituteInPlace plugins/flake/vstroke/layer/VStrokeRecorderFacade.cpp \
+            --replace-fail 'return m_d->stroke;' 'return !m_d->stroke.isNull();'
         '';
       });
     };
